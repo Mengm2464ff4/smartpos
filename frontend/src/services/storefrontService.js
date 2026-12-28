@@ -57,13 +57,92 @@ export async function getPromotionBanners() {
 }
 
 
-// Get best-selling products
-export async function getBestSellers() {
+// Get actual best-selling products
+export async function getBestSellers(signal) {
 
     const { data } = await publicApi.get(
-        'shop/best-sellers/'
+        'shop/best-sellers/',
+        { signal }
     );
 
     return data;
+
+}
+
+
+// Get featured catalog products
+export async function getFeaturedProducts(signal) {
+
+    const products = [];
+
+    let page = 1;
+
+    while (products.length < 8 && page <= 5) {
+
+        const { data } = await publicApi.get(
+            'shop/catalog/',
+            {
+                signal,
+                params: {
+                    ordering: 'name',
+                    page
+                }
+            }
+        );
+
+        const rows = Array.isArray(data)
+            ? data
+            : data.results;
+
+        if (!Array.isArray(rows)) {
+            throw new Error('Invalid catalog response.');
+        }
+
+        products.push(
+            ...rows.filter(
+                product =>
+                    product.available &&
+                    product.image
+            )
+        );
+
+        if (!data.next) {
+            break;
+        }
+
+        page += 1;
+
+    }
+
+    return products.slice(0, 8);
+
+}
+
+
+// Load best sellers or featured products
+export async function getBestSellersSection(signal) {
+
+    const products = await getBestSellers(signal);
+
+    if (!Array.isArray(products)) {
+        throw new Error('Invalid best sellers response.');
+    }
+
+    if (products.length > 0) {
+
+        return {
+            mode: 'best-sellers',
+            products
+        };
+
+    }
+
+    return {
+
+        mode: 'featured',
+
+        products: await getFeaturedProducts(signal)
+
+    };
 
 }

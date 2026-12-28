@@ -29,17 +29,49 @@ const buttonClass = `
 
 export default function ProductCarousel({
     loadProducts,
-    eyebrow,
-    title,
-    description,
-    badge
+    eyebrow: defaultEyebrow,
+    title: defaultTitle,
+    description: defaultDescription,
+    badge: defaultBadge,
+    featuredContent
 }) {
 
     const {
-        data: products,
+        data,
         loading,
         error
     } = useStorefront(loadProducts);
+
+
+    const products = Array.isArray(data)
+        ? data
+        : data?.products ?? [];
+
+
+    const sectionContent =
+        data?.mode === 'featured' && featuredContent
+
+            ? featuredContent
+
+            : {
+
+                eyebrow: defaultEyebrow,
+
+                title: defaultTitle,
+
+                description: defaultDescription,
+
+                badge: defaultBadge
+
+            };
+
+
+    const {
+        eyebrow,
+        title,
+        description,
+        badge
+    } = sectionContent;
 
     const [canPrev, setCanPrev] = useState(false);
     const [canNext, setCanNext] = useState(false);
