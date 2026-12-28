@@ -1,0 +1,44 @@
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Django
+db.sqlite3
+*.sqlite3
+media/
+staticfiles/
+
+# React and Vite
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+
+# Database backups
+*.sql
+*.dump
+*.backup
+
+# Deployment
+.vercel/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
