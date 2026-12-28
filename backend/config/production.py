@@ -176,3 +176,53 @@ DEFAULT_FROM_EMAIL = (
 SHOP_FRONTEND_URL = required_env(
     'SMARTPOS_PROD_SHOP_FRONTEND_URL'
 ).rstrip('/')
+
+# Cloudinary production media storage
+
+INSTALLED_APPS = list(INSTALLED_APPS)
+
+for app in ('cloudinary_storage', 'cloudinary'):
+
+    if app not in INSTALLED_APPS:
+        INSTALLED_APPS.append(app)
+
+
+CLOUDINARY_STORAGE = {
+
+    'CLOUD_NAME': required_env(
+        'CLOUDINARY_CLOUD_NAME'
+    ),
+
+    'API_KEY': required_env(
+        'CLOUDINARY_API_KEY'
+    ),
+
+    'API_SECRET': required_env(
+        'CLOUDINARY_API_SECRET'
+    ),
+
+    'SECURE': True,
+
+    'PREFIX': 'smartpos-media/',
+
+    'MEDIA_TAG': 'smartpos-media',
+
+}
+
+
+# Use Cloudinary for uploaded images
+# Keep WhiteNoise for static files
+
+STORAGES = {
+
+    **STORAGES,
+
+    'default': {
+
+        'BACKEND': (
+            'cloudinary_storage.storage.MediaCloudinaryStorage'
+        )
+
+    }
+
+}
