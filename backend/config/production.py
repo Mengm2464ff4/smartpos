@@ -151,3 +151,28 @@ PAYWAY_CHECKOUT_ENABLED = False
 PAYWAY_MERCHANT_ID = ''
 
 PAYWAY_API_KEY = ''
+
+# Brevo transactional email
+BREVO_API_KEY = required_env(
+    'BREVO_API_KEY'
+)
+
+BREVO_SENDER_EMAIL = required_env(
+    'BREVO_SENDER_EMAIL'
+)
+
+BREVO_SENDER_NAME = 'SmartPOS Fashion'
+
+EMAIL_BACKEND = (
+    'apps.core.email_backend.BrevoEmailBackend'
+)
+
+DEFAULT_FROM_EMAIL = (
+    f'{BREVO_SENDER_NAME} <{BREVO_SENDER_EMAIL}>'
+)
+
+
+# Deployed storefront URL for order notifications
+SHOP_FRONTEND_URL = required_env(
+    'SMARTPOS_PROD_SHOP_FRONTEND_URL'
+).rstrip('/')
