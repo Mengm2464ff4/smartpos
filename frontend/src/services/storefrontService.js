@@ -1,13 +1,20 @@
 import { publicApi } from './api';
 
+
+// Get hero banners
 export async function getHeroBanners(signal) {
-    const { data } = await publicApi.get('shop/banners/', {
-        signal
-    });
+
+    const { data } = await publicApi.get(
+        'shop/banners/',
+        { signal }
+    );
 
     return data;
+
 }
 
+
+// Get fashion collections
 export async function getFashionCollections(signal) {
 
     const { data } = await publicApi.get(
@@ -16,44 +23,47 @@ export async function getFashionCollections(signal) {
     );
 
     return data;
+
 }
 
+
+// Get new arrivals
 export async function getNewArrivals() {
-    const response = await fetch(
-        'http://127.0.0.1:8000/api/v1/shop/catalog/?ordering=-created_at&page=1'
+
+    const { data } = await publicApi.get(
+        'shop/catalog/',
+        {
+            params: {
+                ordering: '-created_at',
+                page: 1
+            }
+        }
     );
-
-    if (!response.ok) {
-        throw new Error('Failed to load new arrivals.');
-    }
-
-    const data = await response.json();
 
     return (data.results || data).slice(0, 8);
+
 }
 
+
+// Get promotion banners
 export async function getPromotionBanners() {
 
-    const response = await fetch(
-        'http://127.0.0.1:8000/api/v1/shop/promotions/'
+    const { data } = await publicApi.get(
+        'shop/promotions/'
     );
 
-    if (!response.ok) {
-        throw new Error('Failed to load promotion.');
-    }
+    return data;
 
-    return response.json();
 }
 
+
+// Get best-selling products
 export async function getBestSellers() {
 
-    const response = await fetch(
-        'http://127.0.0.1:8000/api/v1/shop/best-sellers/'
+    const { data } = await publicApi.get(
+        'shop/best-sellers/'
     );
 
-    if (!response.ok) {
-        throw new Error('Failed to load best sellers.');
-    }
+    return data;
 
-    return response.json();
 }
