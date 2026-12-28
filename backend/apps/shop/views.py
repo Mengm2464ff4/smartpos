@@ -6,7 +6,7 @@ from django.contrib.auth.hashers import (
 from django.db import IntegrityError, transaction
 
 from smtplib import SMTPException
-
+from .customer_service import connect_pos_customer
 from django.db.models import (
     BooleanField,
     Case,
@@ -308,6 +308,8 @@ class Register(PublicView):
                         data['password']
                     )
                 )
+
+                connect_pos_customer(account)
 
                 token = issue_session(account)
 
@@ -1010,6 +1012,8 @@ class Register(PublicView):
                     email_verified_at=timezone.now()
 
                 )
+
+                connect_pos_customer(account)
 
                 token = issue_session(account)
 

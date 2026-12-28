@@ -12,8 +12,7 @@ from rest_framework.exceptions import (
     NotFound,
     PermissionDenied
 )
-
-from apps.customers.models import Customer
+from .customer_service import connect_pos_customer
 from apps.products.models import Product
 from apps.sales.services import checkout
 from apps.core.permissions import manager
@@ -500,23 +499,7 @@ def update_status(order_id, target, actor):
 
 
         # Connect online account to POS customer
-        if not account.customer_id:
-
-            account.customer = Customer.objects.create(
-
-                name=order.name,
-
-                email=account.email,
-
-                phone=order.phone,
-
-                address=order.address
-
-            )
-
-            account.save(
-                update_fields=['customer']
-            )
+        connect_pos_customer(account, order=order)
 
 
         # Reuse existing SmartPOS cash checkout

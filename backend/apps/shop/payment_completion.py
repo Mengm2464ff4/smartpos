@@ -2,7 +2,7 @@ import hashlib
 import uuid
 
 from decimal import Decimal, ROUND_DOWN
-
+from .customer_service import connect_pos_customer
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone
@@ -13,7 +13,6 @@ from rest_framework.exceptions import (
 )
 
 from apps.core.permissions import manager
-from apps.customers.models import Customer
 from apps.inventory.services import apply_movement
 from apps.payments.models import Payment
 from apps.products.models import Product
@@ -167,34 +166,7 @@ def complete_verified_khqr_order(order_id, actor):
 
 
     # Connect online account to POS customer
-    if account.customer_id:
-
-        if not Customer.objects.select_for_update().filter(
-            pk=account.customer_id,
-            is_active=True
-        ).exists():
-
-            raise ValidationError({
-                'customer': 'Active customer not found.'
-            })
-
-    else:
-
-        account.customer = Customer.objects.create(
-
-            name=order.name,
-
-            email=account.email,
-
-            phone=order.phone,
-
-            address=order.address
-
-        )
-
-        account.save(
-            update_fields=['customer']
-        )
+    connect_pos_customer(account, order=order)
 
 
     # Lock products
