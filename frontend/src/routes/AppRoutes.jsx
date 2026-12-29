@@ -1,14 +1,12 @@
+import { lazy, Suspense } from 'react';
+
 import {
     Routes,
     Route,
     Navigate
 } from 'react-router-dom';
 
-
-// Layouts
-import AdminLayout from '../layouts/AdminLayout';
-import AuthLayout from '../layouts/AuthLayout';
-import ShopLayout from '../layouts/ShopLayout';
+import { LoaderCircle } from 'lucide-react';
 
 
 // Route protection
@@ -17,44 +15,197 @@ import ManagerRoute from './ManagerRoute';
 import LandingRoute from './LandingRoute';
 
 
+// Page loading interface
+function RouteLoading() {
+
+    return (
+
+        <div
+            role="status"
+            className="flex min-h-[40vh] items-center justify-center gap-3"
+        >
+
+            <LoaderCircle
+                size={26}
+                className="motion-safe:animate-spin text-neutral-500"
+            />
+
+            <span className="text-sm text-neutral-500">
+
+                Loading page...
+
+            </span>
+
+        </div>
+
+    );
+
+}
+
+
+// Reusable lazy-loading function
+function lazyRoute(importPage) {
+
+    const Component = lazy(importPage);
+
+    return function LazyRoute(props) {
+
+        return (
+
+            <Suspense fallback={<RouteLoading />}>
+
+                <Component {...props} />
+
+            </Suspense>
+
+        );
+
+    };
+
+}
+
+
+// Layouts
+const AdminLayout = lazyRoute(
+    () => import('../layouts/AdminLayout')
+);
+
+const AuthLayout = lazyRoute(
+    () => import('../layouts/AuthLayout')
+);
+
+const ShopLayout = lazyRoute(
+    () => import('../layouts/ShopLayout')
+);
+
+
 // Authentication pages
-import Login from '../pages/auth/Login';
-import ShopRegister from '../pages/auth/Register';
-import ForgotPassword from '../pages/auth/ForgotPassword';
-import ResetPassword from '../pages/auth/ResetPassword';
+const Login = lazyRoute(
+    () => import('../pages/auth/Login')
+);
+
+const ShopRegister = lazyRoute(
+    () => import('../pages/auth/Register')
+);
+
+const ForgotPassword = lazyRoute(
+    () => import('../pages/auth/ForgotPassword')
+);
+
+const ResetPassword = lazyRoute(
+    () => import('../pages/auth/ResetPassword')
+);
 
 
 // Staff pages
-import Dashboard from '../pages/Dashboard';
-import Products from '../pages/Products';
-import Categories from '../pages/Categories';
-import Suppliers from '../pages/Suppliers';
-import Customers from '../pages/Customers';
-import Inventory from '../pages/Inventory';
-import Purchases from '../pages/Purchases';
-import POS from '../pages/POS';
-import Sales from '../pages/Sales';
-import Payments from '../pages/Payments';
-import Refunds from '../pages/Refunds';
-import Reports from '../pages/Reports';
-import Profile from '../pages/Profile';
-import OnlineOrders from '../pages/OnlineOrders';
-import Addresses from '../pages/shop/Addresses';
+const Dashboard = lazyRoute(
+    () => import('../pages/Dashboard')
+);
+
+const Products = lazyRoute(
+    () => import('../pages/Products')
+);
+
+const Categories = lazyRoute(
+    () => import('../pages/Categories')
+);
+
+const Suppliers = lazyRoute(
+    () => import('../pages/Suppliers')
+);
+
+const Customers = lazyRoute(
+    () => import('../pages/Customers')
+);
+
+const Inventory = lazyRoute(
+    () => import('../pages/Inventory')
+);
+
+const Purchases = lazyRoute(
+    () => import('../pages/Purchases')
+);
+
+const POS = lazyRoute(
+    () => import('../pages/POS')
+);
+
+const Sales = lazyRoute(
+    () => import('../pages/Sales')
+);
+
+const Payments = lazyRoute(
+    () => import('../pages/Payments')
+);
+
+const Refunds = lazyRoute(
+    () => import('../pages/Refunds')
+);
+
+const Reports = lazyRoute(
+    () => import('../pages/Reports')
+);
+
+const Profile = lazyRoute(
+    () => import('../pages/Profile')
+);
+
+const OnlineOrders = lazyRoute(
+    () => import('../pages/OnlineOrders')
+);
+
 
 // Customer pages
-import Home from '../pages/shop/Home';
-import Catalog from '../pages/shop/Catalog';
-import CustomerLogin from '../pages/shop/CustomerLogin';
-import Cart from '../pages/shop/Cart';
-import Checkout from '../pages/shop/Checkout';
-import Orders from '../pages/shop/Orders';
-import ProductDetails from '../pages/shop/ProductDetails';
-import CustomerProfile from '../pages/shop/CustomerProfile';
-import ChangePassword from '../pages/shop/ChangePassword';
-import Wishlist from '../pages/shop/Wishlist';
-import OrderDetails from '../pages/shop/OrderDetails';
+const Home = lazyRoute(
+    () => import('../pages/shop/Home')
+);
+
+const Catalog = lazyRoute(
+    () => import('../pages/shop/Catalog')
+);
+
+const CustomerLogin = lazyRoute(
+    () => import('../pages/shop/CustomerLogin')
+);
+
+const Cart = lazyRoute(
+    () => import('../pages/shop/Cart')
+);
+
+const Checkout = lazyRoute(
+    () => import('../pages/shop/Checkout')
+);
+
+const Orders = lazyRoute(
+    () => import('../pages/shop/Orders')
+);
+
+const ProductDetails = lazyRoute(
+    () => import('../pages/shop/ProductDetails')
+);
+
+const CustomerProfile = lazyRoute(
+    () => import('../pages/shop/CustomerProfile')
+);
+
+const ChangePassword = lazyRoute(
+    () => import('../pages/shop/ChangePassword')
+);
+
+const Wishlist = lazyRoute(
+    () => import('../pages/shop/Wishlist')
+);
+
+const OrderDetails = lazyRoute(
+    () => import('../pages/shop/OrderDetails')
+);
+
+const Addresses = lazyRoute(
+    () => import('../pages/shop/Addresses')
+);
 
 
+// Application routes
 export default function AppRoutes() {
 
     return (
@@ -67,7 +218,10 @@ export default function AppRoutes() {
 
                 <Route index element={<Home />} />
 
-                <Route path="shop" element={<Catalog />} />
+                <Route
+                    path="shop"
+                    element={<Catalog />}
+                />
 
                 <Route
                     path="shop/men"
@@ -189,10 +343,15 @@ export default function AppRoutes() {
                 />
 
             </Route>
-                <Route
-                    path="shop/addresses"
-                    element={<Addresses />}
-                />
+
+
+            {/* Customer addresses */}
+
+            <Route
+                path="shop/addresses"
+                element={<Addresses />}
+            />
+
 
             {/* Staff login */}
 
@@ -217,9 +376,15 @@ export default function AppRoutes() {
                         element={<LandingRoute />}
                     />
 
-                    <Route path="pos" element={<POS />} />
+                    <Route
+                        path="pos"
+                        element={<POS />}
+                    />
 
-                    <Route path="sales" element={<Sales />} />
+                    <Route
+                        path="sales"
+                        element={<Sales />}
+                    />
 
                     <Route
                         path="payments"
