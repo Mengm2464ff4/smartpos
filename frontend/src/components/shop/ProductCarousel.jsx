@@ -17,7 +17,7 @@ import useEmblaCarousel from 'embla-carousel-react';
 
 import useStorefront from '../../hooks/useStorefront';
 import StorefrontLoading from './StorefrontLoading';
-
+import StorefrontError from './StorefrontError';
 
 const buttonClass = `
     flex h-11 w-11 items-center justify-center
@@ -39,7 +39,8 @@ export default function ProductCarousel({
     const {
         data,
         loading,
-        error
+        error,
+        retry
     } = useStorefront(loadProducts);
 
 
@@ -122,13 +123,18 @@ export default function ProductCarousel({
 
 
     // Error state
+  // Error state
 
     if (error) {
-        return (
-            <p className="py-10 text-center text-neutral-500">
-                {String(error)}
-            </p>
-        );
+
+    return (
+
+        <StorefrontError
+            error={error}
+            onRetry={retry}
+        />
+
+     );
     }
 
 

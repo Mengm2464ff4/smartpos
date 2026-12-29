@@ -1,5 +1,7 @@
 import axios from 'axios';
 import { useAuth } from '../store/authStore';
+import { installStorefrontRetry } from './storefrontRetry';
+
 const baseURL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api/v1/').replace(/\/?$/, '/');
 export const publicApi = axios.create({
   baseURL,
@@ -17,6 +19,10 @@ api.interceptors.request.use(config => {
     config.headers.Authorization = `Bearer ${access}`;
   return config;
 });
+
+// Automatically retry temporary storefront connection errors
+installStorefrontRetry(publicApi);
+
 let pending = null;
 api.interceptors.response.use(r => r, async (error) => {
   const config = error.config;

@@ -19,6 +19,7 @@ import fallbackSlides from '../../data/heroSlides';
 import { getHeroBanners } from '../../services/storefrontService';
 import useStorefront from '../../hooks/useStorefront';
 import StorefrontLoading from './StorefrontLoading';
+import StorefrontError from './StorefrontError';
 
 const SLIDE_DURATION = 9000;
 
@@ -254,11 +255,38 @@ export default function HeroSection() {
     const {
         data: banners,
         loading,
-        error
+        error,
+        retry
     } = useStorefront(getHeroBanners);
 
     if (loading) {
         return <StorefrontLoading />;
+    }
+
+    // Preserve fallback banners when the server is unavailable
+    if (error) {
+
+        return (
+
+            <div className="space-y-5">
+
+                {fallbackSlides.length > 0 && (
+
+                    <HeroCarousel
+                        heroSlides={fallbackSlides}
+                    />
+
+                )}
+
+                <StorefrontError
+                    error={error}
+                    onRetry={retry}
+                />
+
+            </div>
+
+        );
+
     }
 
     const slides = error || banners.length === 0

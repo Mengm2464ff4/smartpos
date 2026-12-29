@@ -8,6 +8,8 @@ import { publicApi } from '../../services/api';
 import { publicCategories } from '../../services/shopService';
 import useStorefront from '../../hooks/useStorefront';
 import WishlistButton from '../../components/shop/WishlistButton';
+import StorefrontError from '../../components/shop/StorefrontError';
+import StorefrontLoading from '../../components/shop/StorefrontLoading';
 
 const fieldClass =
     'w-full border border-neutral-300 bg-white px-4 py-3 text-sm outline-none focus:border-black';
@@ -18,13 +20,14 @@ export default function Catalog({
 }) {
     const [params, setParams] = useSearchParams();
 
-    const { data: categories, loading: categoriesLoading, error: categoriesError } =
+    const { data: categories, loading: categoriesLoading, error: categoriesError,  retry: retryCategories } =
         useStorefront(publicCategories);
 
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [pagination, setPagination] = useState({});
+    const [productRevision, setProductRevision] = useState(0);
 
     const selectedCategory = categories.find(
         item => item.name.trim().toLowerCase() ===
@@ -41,6 +44,13 @@ export default function Catalog({
     const ordering = featured ? '-created_at' : params.get('ordering') || '-created_at';
     const page = featured ? 1 : Number(params.get('page')) || 1;
 
+
+    // Manually retry loading products
+    function retryProducts() {
+        setProductRevision(value => value + 1);
+
+    }
+
     function updateFilter(name, value) {
         const next = new URLSearchParams(params);
 
@@ -52,57 +62,113 @@ export default function Catalog({
         setParams(next, { replace: true });
     }
 
-    // Load products from Django
-    useEffect(() => {
-        if (categoryName && !selectedCategory) return;
+    // Wait for category information when required
+const canLoadProducts =
 
-        const controller = new AbortController();
+    !categoryName ||
 
-        async function loadProducts() {
-            setLoading(true);
-            setError('');
+    (
+        !categoriesLoading &&
+        !categoriesError &&
+        Boolean(selectedCategory)
+    );
 
-            try {
-               const { data } = await publicApi.get(
-                    'shop/catalog/',
+
+// Load products from Django
+useEffect(() => {
+
+    if (!canLoadProducts) return;
+
+    const controller = new AbortController();
+
+
+    async function loadProducts() {
+
+        setLoading(true);
+
+        setError('');
+
+
+        try {
+
+            const { data } = await publicApi.get(
+
+                'shop/catalog/',
+
                 {
                     params: {
-                     search,
-                    ordering,
-                    page,
-                    ...(categoryId ? { category: categoryId } : {})
+                        search,
+                        ordering,
+                        page,
+
+                        ...(categoryId
+                            ? { category: categoryId }
+                            : {})
                     },
+
                     signal: controller.signal
                 }
-                );
 
-                if (controller.signal.aborted) return;
+            );
 
-                setProducts(data.results);
-                setPagination(data);
 
-            } catch {
-                if (!controller.signal.aborted) {
-                    setError('Unable to load products.');
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setLoading(false);
-                }
+            if (controller.signal.aborted) return;
+
+
+            setProducts(data.results);
+
+            setPagination(data);
+
+        } catch {
+
+            if (!controller.signal.aborted) {
+
+                setError('Unable to load products.');
+
             }
+
+        } finally {
+
+            if (!controller.signal.aborted) {
+
+                setLoading(false);
+
+            }
+
         }
 
-        loadProducts();
+    }
 
-        return () => controller.abort();
 
-    }, [categoryId, categoryName, selectedCategory, search, ordering, page]);
+    loadProducts();
 
-    const waiting = categoryName && categoriesLoading;
+    return () => controller.abort();
 
-    const missingCategory =
-        categoryName && !categoriesLoading && !selectedCategory;
+    }, [
+    canLoadProducts,
+    categoryId,
+    search,
+    ordering,
+    page,
+    productRevision
+    ]);
 
+    
+    const waiting = Boolean(
+
+    categoryName && categoriesLoading
+
+    );
+
+
+    const missingCategory = Boolean(
+
+    categoryName &&
+    !categoriesLoading &&
+    !categoriesError &&
+    !selectedCategory
+
+    );
     const visibleProducts = featured
         ? products.slice(0, 8)
         : products;
@@ -191,55 +257,98 @@ export default function Catalog({
                 </div>
             )}
 
+            {!featured && !categoryName && categoriesError && (
+
+         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+
+             <p className="text-sm text-neutral-600">
+
+               Unable to load category filters.
+
+             </p>
+ 
+           <button
+             type="button"
+            onClick={retryCategories}
+            className="text-sm font-medium underline underline-offset-4"
+           >
+
+            Retry categories
+
+        </button>
+
+       </div>
+
+      )}
             {/* Product grid */}
-            {missingCategory ? (
-                <p className="py-16 text-center text-neutral-500">
-                    {categoriesError || 'This collection is not available yet.'}
-                </p>
+            {categoryName && categoriesError ? (
+
+                 <StorefrontError
+                     error="Unable to load this collection."
+                    onRetry={retryCategories}
+                />
+            ) : missingCategory ? (
+
+             <p className="py-16 text-center text-neutral-500">
+
+                 This collection is not available yet.
+
+            </p>
+
             ) : waiting || loading ? (
-                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                    {[1, 2, 3, 4].map(id => (
-                        <div
-                            key={id}
-                            className="aspect-[3/4] bg-neutral-200 motion-safe:animate-pulse"
-                        />
-                    ))}
-                </div>
+
+                <StorefrontLoading type="products" />
+
             ) : error ? (
-                <p role="alert" className="py-12 text-center text-red-600">
-                    {error}
-                </p>
+
+                <StorefrontError
+                    error={error}
+                    onRetry={retryProducts}
+                />
+
             ) : visibleProducts.length === 0 ? (
-                <div className="flex flex-col items-center gap-4 py-20 text-neutral-500">
-                    <ShoppingBag size={45} strokeWidth={1} />
-                    <p>No products found.</p>
-                </div>
-            ) : (
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
 
-                    {visibleProducts.map(product => (
+    <div className="flex flex-col items-center gap-4 py-20 text-neutral-500">
 
-    <div
-        key={product.id}
-        className="relative"
-    >
+        <ShoppingBag size={45} strokeWidth={1} />
 
-        <ProductCard product={product} />
-
-        <WishlistButton
-            productId={product.id}
-            className="absolute right-3 top-3 z-10"
-        />
+        <p>No products found.</p>
 
     </div>
 
-))}
+) : (
 
-                </div>
-            )}
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+
+        {visibleProducts.map(product => (
+
+            <div
+                key={product.id}
+                className="relative"
+            >
+
+                <ProductCard product={product} />
+
+                <WishlistButton
+                    productId={product.id}
+                    className="absolute right-3 top-3 z-10"
+                />
+
+            </div>
+
+        ))}
+
+    </div>
+
+)}
 
             {/* Pagination */}
-            {!featured && !loading && !error && !missingCategory && products.length > 0 && (
+            {!featured &&
+                canLoadProducts &&
+                !loading &&
+                !error &&
+                !missingCategory &&
+                products.length > 0 && (
                 <div className="flex items-center justify-center gap-5 py-6">
 
                     <button

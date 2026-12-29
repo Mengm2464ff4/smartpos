@@ -7,11 +7,11 @@ import useStorefront from '../../hooks/useStorefront';
 import {
     getPromotionBanners
 } from '../../services/storefrontService';
-
+import StorefrontError from './StorefrontError';
 
 export default function PromotionalBanner() {
 
-    const { data, loading, error } = useStorefront(
+    const { data, loading, error, retry } = useStorefront(
         getPromotionBanners
     );
 
@@ -21,7 +21,21 @@ export default function PromotionalBanner() {
 
     if (loading) return null;
 
-    if (error || !banner) return null;
+
+// Error state
+    if (error) {
+
+    return (
+
+        <StorefrontError
+            error={error}
+            onRetry={retry}
+        />
+
+        );
+    }
+    // No active promotion
+    if (!banner) return null;
 
 
     return (

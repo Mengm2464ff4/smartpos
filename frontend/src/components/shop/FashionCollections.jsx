@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import useEmblaCarousel from 'embla-carousel-react';
+import StorefrontError from './StorefrontError';
 
 import {
     ChevronLeft,
@@ -203,7 +204,8 @@ export default function FashionCollections() {
     const {
         data: collections,
         loading,
-        error
+        error,
+        retry
     } = useStorefront(getFashionCollections);
 
     if (loading) {
@@ -211,11 +213,15 @@ export default function FashionCollections() {
     }
 
     if (error) {
-        return (
-            <p className="py-10 text-center text-neutral-500">
-                {error}
-            </p>
-        );
+
+    return (
+
+        <StorefrontError
+            error={error}
+            onRetry={retry}
+        />
+
+       );
     }
 
     if (!collections.length) return null;
