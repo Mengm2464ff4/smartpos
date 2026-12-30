@@ -30,7 +30,7 @@ import {
 
 import { login } from '../../services/authService';
 import { ErrorMessage } from '../../components/ui';
-
+import useLoginRequest from '../../hooks/useLoginRequest';
 
 const inputClass = `
     w-full rounded-lg border border-neutral-300
@@ -55,7 +55,11 @@ export default function Login() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [visible, setVisible] = useState(false);
-    const [busy, setBusy] = useState(false);
+    const {
+    busy,
+    connecting,
+    run
+} = useLoginRequest();
     const [error, setError] = useState(null);
 
 
@@ -71,41 +75,55 @@ export default function Login() {
     }
 
 
-    async function submit(event) {
+   async function submit(event) {
 
-        event.preventDefault();
+    event.preventDefault();
 
-        if (busy) return;
+    if (busy) return;
 
-        setBusy(true);
-        setError(null);
 
-        try {
+    setError(null);
+
+
+    await run(
+
+        async signal => {
 
             const currentUser = await login(
+
                 username.trim(),
+
                 password
+
             );
+
+
+            if (signal.aborted) return;
+
 
             navigate(
+
                 isManager(currentUser)
+
                     ? '/dashboard'
+
                     : '/pos',
+
                 { replace: true }
+
             );
 
-        } catch (error) {
+        },
+
+        error => {
 
             setError(error);
 
-        } finally {
-
-            setBusy(false);
-
         }
 
-    }
+    );
 
+}
 
     return (
 
@@ -319,7 +337,9 @@ export default function Login() {
                             className="animate-spin"
                         />
 
-                        Signing in...
+                        {connecting
+                            ? 'Connecting to SmartPOS...'
+                            : 'Signing in...'}
                     </>
 
                 ) : (

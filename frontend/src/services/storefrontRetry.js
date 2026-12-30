@@ -11,6 +11,7 @@ const RETRY_DELAYS = [
 // Only retry public storefront GET requests
 const STOREFRONT_ENDPOINTS = new Set([
 
+    'health/',
     'shop/banners/',
     'shop/product-collections/',
     'shop/promotions/',

@@ -25,7 +25,7 @@ import toast from 'react-hot-toast';
 import { customerSignIn } from '../../services/shopService';
 import { errorText } from '../../services/api';
 import { useShop } from '../../store/shopStore';
-
+import useLoginRequest from '../../hooks/useLoginRequest';
 
 const inputClass = `
     w-full rounded-lg border border-neutral-300
@@ -53,7 +53,11 @@ export default function CustomerAuth() {
 
     const [showPassword, setShowPassword] = useState(false);
 
-    const [loading, setLoading] = useState(false);
+    const {
+    busy: loading,
+    connecting,
+    run
+} = useLoginRequest();
 
     const [error, setError] = useState('');
 
@@ -67,41 +71,51 @@ export default function CustomerAuth() {
 
     async function handleSubmit(event) {
 
-        event.preventDefault();
+    event.preventDefault();
 
-        if (loading) return;
+    if (loading) return;
 
-        setError('');
-        setLoading(true);
 
-        try {
+    setError('');
+
+
+    await run(
+
+        async signal => {
 
             const account = await customerSignIn(
+
                 'login',
+
                 {
                     email: email.trim().toLowerCase(),
                     password
                 }
+
             );
+
+
+            if (signal.aborted) return;
+
 
             toast.success(
                 `Welcome, ${account.name}!`
             );
 
+
             navigate('/shop', { replace: true });
 
-        } catch (error) {
+        },
+
+        error => {
 
             setError(errorText(error));
 
-        } finally {
-
-            setLoading(false);
-
         }
 
-    }
+    );
 
+}
 
     return (
 
@@ -357,7 +371,9 @@ export default function CustomerAuth() {
                                     className="animate-spin"
                                 />
 
-                                Signing in...
+                                {connecting
+                                ? 'Connecting to SmartPOS...'
+                                : 'Signing in...'}
 
                             </>
 
